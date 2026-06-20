@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuestLife - 게이미피케이션 일과 관리</title>
+    <!-- 프리텐다드 폰트 적용 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #212529;
+            --text-muted: #6c757d;
+            --accent-gold: #f39c12;
+            --accent-blue: #3498db;
+            --border-color: #e9ecef;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Pretendard Variable", Pretendard, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 24px;
+        }
+
+        /* 프로필 섹션 */
+        .profile-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            background: #e8f4fd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .stats {
+            flex-grow: 1;
+        }
+
+        .level-text {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .gold-text {
+            font-size: 14px;
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-blue);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* 탭 메뉴 */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: var(--bg-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .tab-btn.active {
+            background: var(--text-main);
+            color: white;
+        }
+
+        /* 입력 폼 */
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .add-btn {
+            padding: 0 16px;
+            border: none;
+            background: var(--accent-blue);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* 리스트 스타일 */
+        .list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: white;
+        }
+
+        .item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .item-title {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .item-reward {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .complete-btn {
+            background: #e8f8f0;
+            color: #2ecc71;
+        }
+
+        .buy-btn {
+            background: #fef5e7;
+            color: #f39c12;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 1. 캐릭터 상태 (문제 분해: 프로필/재화 시스템) -->
+    <div class="profile-card">
+        <div class="avatar">🧙‍♂️</div>
+        <div class="stats">
+            <div class="level-text">Lv.<span id="level">1</span> (플레이어)</div>
+            <div class="gold-text">🪙 <span id="gold">0</span> Gold</div>
+            <div class="progress-bar">
+                <div id="exp-bar" class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 메뉴 탭 전환 -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('quest')">🛡️ 퀘스트 수행</button>
+        <button class="tab-btn" onclick="switchTab('shop')">🛒 보상 상점</button>
+    </div>
+
+    <!-- 3. 퀘스트 섹션 (문제 분해: 조회 및 생성, 완료) -->
+    <div id="quest-section">
+        <div class="input-group">
+            <input type="text" id="quest-input" placeholder="오늘 해야 할 일을 입력하세요...">
+            <button class="add-btn" onclick="addQuest()">등록</button>
+        </div>
+        <div id="quest-list" class="list-container">
+            <!-- 퀘스트 아이템 동적 생성 -->
+        </div>
+    </div>
+
+    <!-- 4. 보상 상점 섹션 (문제 분해: 재화 차감 및 보상 획득) -->
+    <div id="shop-section" class="hidden">
+        <div class="input-group">
+            <input type="text" id="shop-input" placeholder="내가 나에게 줄 보상을 입력 (예: 유튜브 30분)">
+            <button class="add-btn" style="background: var(--accent-gold);" onclick="addShopItem()">추가</button>
+        </div>
+        <div id="shop-list" class="list-container">
+            <!-- 상점 아이템 동적 생성 -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // 상태 데이터 정의 (로컬 스토리지 연동)
+    let state = JSON.parse(localStorage.getItem('questLifeState')) || {
+        level: 1,
+        exp: 0,
+        gold: 100,
+        quests: [
+            { id: 1, title: "전공 수업 과제 제출하기", gold: 30, exp: 20 },
+            { id: 2, title: "매일 영단어 20개 외우기", gold: 15, exp: 10 }
+        ],
+        shopItems: [
+            { id: 1, title: "넷플릭스 드라마 1화 시청", price: 50 },
+            { id: 2, title: "맛있는 디저트 먹기", price: 80 }
+        ]
+    };
+
+    function saveState() {
+        localStorage.setItem('questLifeState', JSON.stringify(state));
+        updateUI();
+    }
+
+    function updateUI() {
+        document.getElementById('level').innerText = state.level;
+        document.getElementById('gold').innerText = state.gold;
+        document.getElementById('exp-bar').style.width = `${state.exp}%`;
+
+        // 퀘스트 리스트 렌더링
+        const questList = document.getElementById('quest-list');
+        questList.innerHTML = '';
+        state.quests.forEach(q => {
+            questList.innerHTML += `
+                <div class="item-card">
+                    <div class="item-info">
+                        <span class="item-title">${q.title}</span>
+                        <span class="item-reward">보상: +${q.gold}G / +${q.exp}XP</span>
+                    </div>
+                    <button class="action-btn complete-btn" onclick="completeQuest(${q.id})">완료</button>
+                </div>
+            `;
+        });
+
+        // 상점 리스트 렌더링
+        const shopList = document.getElementById('shop-list');
+        shopList.innerHTML = '';
+        state.shopItems.forEach(item => {
+            shopList.innerHTML += `
+                <div class="item-card">
+                    <div class="item-info">
+                        <span class="item-title">${item.title}</span>
+                        <span class="item-reward">가격: ${item.price}G</span>
+                    </div>
+                    <button class="action-btn buy-btn" onclick="buyItem(${item.id})">구매</button>
+                </div>
+            `;
+        });
+    }
+
+    // 탭 전환 기능
+    function switchTab(tab) {
+        const tabs = document.querySelectorAll('.tab-btn');
+        if (tab === 'quest') {
+            document.getElementById('quest-section').classList.remove('hidden');
+            document.getElementById('shop-section').classList.add('hidden');
+            tabs[0].classList.add('active');
+            tabs[1].classList.remove('active');
+        } else {
+            document.getElementById('quest-section').classList.add('hidden');
+            document.getElementById('shop-section').classList.remove('hidden');
+            tabs[0].classList.remove('active');
+            tabs[1].classList.add('active');
+        }
+    }
+
+    // 퀘스트 추가 및 완료 로직
+    function addQuest() {
+        const input = document.getElementById('quest-input');
+        if (!input.value.trim()) return;
+        state.quests.push({
+            id: Date.now(),
+            title: input.value,
+            gold: 20,
+            exp: 15
+        });
+        input.value = '';
+        saveState();
+    }
+
+    function completeQuest(id) {
+        const index = state.quests.findIndex(q => q.id === id);
+        if (index > -1) {
+            state.gold += state.quests[index].gold;
+            state.exp += state.quests[index].exp;
+            
+            // 레벨업 로직 (경험치 100 기준)
+            if (state.exp >= 100) {
+                state.level += 1;
+                state.exp -= 100;
+                alert(`🎉 축하합니다! 레벨 업! (Lv.${state.level})`);
+            }
+            state.quests.splice(index, 1);
+            saveState();
+        }
+    }
+
+    // 상점 아이템 추가 및 구매 로직
+    function addShopItem() {
+        const input = document.getElementById('shop-input');
+        if (!input.value.trim()) return;
+        state.shopItems.push({
+            id: Date.now(),
+            title: input.value,
+            price: 40
+        });
+        input.value = '';
+        saveState();
+    }
+
+    function buyItem(id) {
+        const index = state.shopItems.findIndex(item => item.id === id);
+        if (index > -1) {
+            if (state.gold >= state.shopItems[index].price) {
+                state.gold -= state.shopItems[index].price;
+                alert(`🛒 [${state.shopItems[index].title}] 구매 완료! 보상을 즐기세요.`);
+                saveState();
+            } else {
+                alert("🪙 골드가 부족합니다! 퀘스트를 더 수행하세요.");
+            }
+        }
+    }
+
+    // 초기 실행
+    updateUI();
+</script>
+</body>
+</html>
