@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QuestLife - 게이미피케이션 일과 관리</title>
-    <!-- 프리텐다드 폰트 적용 -->
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
     <style>
         :root {
@@ -41,7 +40,6 @@
             padding: 24px;
         }
 
-        /* 프로필 섹션 */
         .profile-card {
             display: flex;
             align-items: center;
@@ -94,7 +92,6 @@
             transition: width 0.3s ease;
         }
 
-        /* 탭 메뉴 */
         .tabs {
             display: flex;
             gap: 8px;
@@ -118,20 +115,24 @@
             color: white;
         }
 
-        /* 입력 폼 */
         .input-group {
             display: flex;
             gap: 8px;
             margin-bottom: 16px;
         }
 
-        input[type="text"] {
+        input[type="text"], input[type="number"] {
             flex-grow: 1;
             padding: 12px;
             border: 1px solid var(--border-color);
             border-radius: 8px;
             outline: none;
             font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 100px;
+            flex-grow: 0;
         }
 
         .add-btn {
@@ -144,7 +145,6 @@
             font-weight: 600;
         }
 
-        /* 리스트 스타일 */
         .list-container {
             display: flex;
             flex-direction: column;
@@ -204,7 +204,7 @@
 <body>
 
 <div class="container">
-    <!-- 1. 캐릭터 상태 (문제 분해: 프로필/재화 시스템) -->
+    <!-- 캐릭터 프로필 영역 -->
     <div class="profile-card">
         <div class="avatar">🧙‍♂️</div>
         <div class="stats">
@@ -216,37 +216,35 @@
         </div>
     </div>
 
-    <!-- 2. 메뉴 탭 전환 -->
+    <!-- 메뉴 탭 전환 -->
     <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('quest')">🛡️ 퀘스트 수행</button>
         <button class="tab-btn" onclick="switchTab('shop')">🛒 보상 상점</button>
     </div>
 
-    <!-- 3. 퀘스트 섹션 (문제 분해: 조회 및 생성, 완료) -->
+    <!-- 퀘스트 섹션 -->
     <div id="quest-section">
         <div class="input-group">
             <input type="text" id="quest-input" placeholder="오늘 해야 할 일을 입력하세요...">
             <button class="add-btn" onclick="addQuest()">등록</button>
         </div>
-        <div id="quest-list" class="list-container">
-            <!-- 퀘스트 아이템 동적 생성 -->
-        </div>
+        <div id="quest-list" class="list-container"></div>
     </div>
 
-    <!-- 4. 보상 상점 섹션 (문제 분해: 재화 차감 및 보상 획득) -->
+    <!-- 보상 상점 섹션 (자유 추가 기능 강화 버전) -->
     <div id="shop-section" class="hidden">
-        <div class="input-group">
-            <input type="text" id="shop-input" placeholder="내가 나에게 줄 보상을 입력 (예: 유튜브 30분)">
-            <button class="add-btn" style="background: var(--accent-gold);" onclick="addShopItem()">추가</button>
+        <div class="input-group" style="flex-direction: column; gap: 8px;">
+            <input type="text" id="shop-input" placeholder="내가 갖고 싶은 보상 입력 (예: 치킨 먹기, 게임 1시간)">
+            <div style="display: flex; gap: 8px;">
+                <input type="number" id="shop-price-input" placeholder="설정할 골드 가격" min="1">
+                <button class="add-btn" style="background: var(--accent-gold); flex-grow: 1;" onclick="addShopItem()">보상 상품 추가</button>
+            </div>
         </div>
-        <div id="shop-list" class="list-container">
-            <!-- 상점 아이템 동적 생성 -->
-        </div>
+        <div id="shop-list" class="list-container" style="margin-top: 16px;"></div>
     </div>
 </div>
 
 <script>
-    // 상태 데이터 정의 (로컬 스토리지 연동)
     let state = JSON.parse(localStorage.getItem('questLifeState')) || {
         level: 1,
         exp: 0,
@@ -271,7 +269,6 @@
         document.getElementById('gold').innerText = state.gold;
         document.getElementById('exp-bar').style.width = `${state.exp}%`;
 
-        // 퀘스트 리스트 렌더링
         const questList = document.getElementById('quest-list');
         questList.innerHTML = '';
         state.quests.forEach(q => {
@@ -286,7 +283,6 @@
             `;
         });
 
-        // 상점 리스트 렌더링
         const shopList = document.getElementById('shop-list');
         shopList.innerHTML = '';
         state.shopItems.forEach(item => {
@@ -302,7 +298,6 @@
         });
     }
 
-    // 탭 전환 기능
     function switchTab(tab) {
         const tabs = document.querySelectorAll('.tab-btn');
         if (tab === 'quest') {
@@ -318,7 +313,6 @@
         }
     }
 
-    // 퀘스트 추가 및 완료 로직
     function addQuest() {
         const input = document.getElementById('quest-input');
         if (!input.value.trim()) return;
@@ -338,7 +332,6 @@
             state.gold += state.quests[index].gold;
             state.exp += state.quests[index].exp;
             
-            // 레벨업 로직 (경험치 100 기준)
             if (state.exp >= 100) {
                 state.level += 1;
                 state.exp -= 100;
@@ -349,16 +342,24 @@
         }
     }
 
-    // 상점 아이템 추가 및 구매 로직
+    // 보상 아이템 자유 생성 핵심 변경 코드
     function addShopItem() {
-        const input = document.getElementById('shop-input');
-        if (!input.value.trim()) return;
+        const titleInput = document.getElementById('shop-input');
+        const priceInput = document.getElementById('shop-price-input');
+        
+        if (!titleInput.value.trim()) return;
+        
+        // 입력 가격이 없거나 음수일 경우 기본값 30골드로 설정
+        const price = parseInt(priceInput.value) > 0 ? parseInt(priceInput.value) : 30;
+
         state.shopItems.push({
             id: Date.now(),
-            title: input.value,
-            price: 40
+            title: titleInput.value,
+            price: price
         });
-        input.value = '';
+        
+        titleInput.value = '';
+        priceInput.value = '';
         saveState();
     }
 
@@ -375,7 +376,6 @@
         }
     }
 
-    // 초기 실행
     updateUI();
 </script>
 </body>
